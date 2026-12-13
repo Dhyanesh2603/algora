@@ -32,6 +32,7 @@ export default function App() {
   const [speed, setSpeed] = useState<number>(1);
   const [debugMode, setDebugMode] = useState<boolean>(false);
   const [exportOpen, setExportOpen] = useState<boolean>(false);
+  const [exportCapturing, setExportCapturing] = useState<boolean>(false);
   const [algoMenuOpen, setAlgoMenuOpen] = useState<boolean>(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const canvas3DRef = useRef<HTMLCanvasElement | null>(null);
@@ -318,6 +319,8 @@ export default function App() {
                 svgRef={svgRef}
                 canvas3DRef={canvas3DRef}
                 speed={debugMode ? Math.min(speed, 0.45) : speed}
+                resetKey={algorithmId}
+                instantMotion={exportCapturing}
               />
 
               {/* Docked Playback & Timeline Scrubber */}
@@ -427,6 +430,7 @@ export default function App() {
           setIsPlaying(false);
           setStepIndex(idx);
         }}
+        onCapturingChange={setExportCapturing}
         onClose={() => setExportOpen(false)}
       />
     </div>
