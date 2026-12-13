@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 
 export type ThemeMode = 'light' | 'dark';
 
-const STORAGE_KEY = 'algora-theme';
+const STORAGE_KEY = 'algora-theme-v2';
 
 interface ThemeContextValue {
   theme: ThemeMode;
@@ -29,6 +29,14 @@ function readInitialTheme(): ThemeMode {
   return 'dark';
 }
 
+function saveTheme(mode: ThemeMode) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, mode);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>(readInitialTheme);
 
@@ -41,19 +49,22 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.classList.remove('dark');
       root.style.colorScheme = 'light';
     }
-    try {
-      window.localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-      // ignore storage errors
-    }
   }, [theme]);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
       theme,
       isDark: theme === 'dark',
-      setTheme: (mode) => setThemeState(mode),
-      toggleTheme: () => setThemeState((t) => (t === 'dark' ? 'light' : 'dark')),
+      setTheme: (mode) => {
+        saveTheme(mode);
+        setThemeState(mode);
+      },
+      toggleTheme: () =>
+        setThemeState((t) => {
+          const next = t === 'dark' ? 'light' : 'dark';
+          saveTheme(next);
+          return next;
+        }),
     }),
     [theme]
   );
