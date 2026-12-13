@@ -1,0 +1,6 @@
+{
+  "name": "Cadence",
+  "description": "Interactive Algorithm Visualization Engine for understanding algorithms step-by-step across 19 computer science domains.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
