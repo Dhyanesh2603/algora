@@ -495,9 +495,11 @@ export function parseCustomInput(
         error: 'Use format "leaf values | L..R" (e.g., 4, 7, 2, 9, 5, 8, 3, 6 | 1..5).',
       };
     }
+    const minRangeLen = config.minLen ?? 2;
+    const maxRangeLen = config.maxLen ?? 16;
     const nums = parseIntList(arrPart);
-    if (!nums || nums.length < 2 || nums.length > 16) {
-      return { valid: false, error: 'Provide 2–16 integer leaves before "|".' };
+    if (!nums || nums.length < minRangeLen || nums.length > maxRangeLen) {
+      return { valid: false, error: `Provide ${minRangeLen}–${maxRangeLen} integer leaves before "|".` };
     }
     const m = rangePart.match(/^\[?\s*(\d+)\s*(?:\.\.|-|,|:)\s*(\d+)\s*\]?$/);
     if (!m) {
@@ -557,22 +559,25 @@ export function generateRandomInputForAlgorithm(
 ): { input: AlgorithmRuntimeInput; display: string } {
   const rand = seededRand(seed * 31 + algo.id.length * 17);
   const cfg = algo.inputConfig;
+  const clampedSize = Math.max(cfg.minLen ?? 4, Math.min(cfg.maxLen ?? 32, size));
 
   switch (cfg.type) {
     case 'array': {
       if (algo.id === 'dutch-flag') {
-        const arr = generateArrayPreset('random', size, seed).map((v) => v % 3);
+        const arr = Array.from({ length: clampedSize }, () => Math.floor(rand() * 3));
         return { input: { array: arr }, display: arr.join(', ') };
       }
       if (algo.id === 'kadane' || algo.id === 'dc-max-subarray') {
-        const arr = Array.from({ length: size }, (_, i) => {
+        const arr = Array.from({ length: clampedSize }, (_, i) => {
           const val = Math.floor(rand() * 44) + 5;
           return (i + Math.floor(rand() * 3)) % 3 === 0 ? -val : val;
         });
         return { input: { array: arr }, display: arr.join(', ') };
       }
       if (algo.id === 'bit-xor-single') {
-        const pairCount = Math.max(3, Math.min(7, Math.floor(size / 2)));
+        const maxPairs = Math.max(1, Math.floor(((cfg.maxLen ?? 32) - 1) / 2));
+        const minPairs = Math.max(1, Math.ceil(((cfg.minLen ?? 3) - 1) / 2));
+        const pairCount = Math.max(minPairs, Math.min(maxPairs, Math.min(7, Math.floor(clampedSize / 2))));
         const used = new Set<number>();
         const vals: number[] = [];
         while (used.size < pairCount) {
@@ -593,7 +598,7 @@ export function generateRandomInputForAlgorithm(
         return { input: { array: vals }, display: vals.join(', ') };
       }
       if (algo.id === 'bst-insert' || algo.id === 'avl-rotation' || algo.id === 'tree-traversals') {
-        const count = Math.max(8, Math.min(13, size));
+        const count = Math.max(cfg.minLen ?? 4, Math.min(cfg.maxLen ?? 13, Math.min(13, Math.max(8, clampedSize))));
         const seen = new Set<number>();
         const arr: number[] = [];
         while (arr.length < count) {
@@ -606,19 +611,19 @@ export function generateRandomInputForAlgorithm(
         return { input: { array: arr }, display: arr.join(', ') };
       }
       if (algo.id === 'counting-sort') {
-        const arr = Array.from({ length: size }, () => Math.floor(rand() * 11) + 1);
+        const arr = Array.from({ length: clampedSize }, () => Math.floor(rand() * 11) + 1);
         return { input: { array: arr }, display: arr.join(', ') };
       }
       if (algo.id === 'radix-sort') {
-        const arr = Array.from({ length: size }, () => Math.floor(rand() * 880) + 12);
+        const arr = Array.from({ length: clampedSize }, () => Math.floor(rand() * 880) + 12);
         return { input: { array: arr }, display: arr.join(', ') };
       }
       if (algo.id === 'linked-list-reverse' || algo.id === 'circular-queue' || algo.id === 'hash-linear-probing' || algo.id === 'hash-chaining') {
-        const len = Math.max(7, Math.min(10, size));
+        const len = Math.max(cfg.minLen ?? 4, Math.min(cfg.maxLen ?? 10, Math.min(10, Math.max(7, clampedSize))));
         const arr = Array.from({ length: len }, () => Math.floor(rand() * 88) + 10);
         return { input: { array: arr }, display: arr.join(', ') };
       }
-      const arr = generateArrayPreset('random', size, seed);
+      const arr = Array.from({ length: clampedSize }, () => Math.floor(rand() * 86) + 9);
       return { input: { array: arr }, display: arr.join(', ') };
     }
 
@@ -636,13 +641,13 @@ export function generateRandomInputForAlgorithm(
         return { input: { array: coins, target }, display: `${coins.join(', ')} | ${target}` };
       }
       if (algo.id === 'two-pointer') {
-        const arr = Array.from({ length: size }, (_, i) => 5 + i * 5 + Math.floor(rand() * 4)).sort((a, b) => a - b);
-        const i1 = Math.floor(rand() * Math.floor(size / 2));
-        const i2 = Math.floor(size / 2) + Math.floor(rand() * Math.ceil(size / 2));
-        const target = arr[i1] + arr[Math.min(size - 1, i2)];
+        const arr = Array.from({ length: clampedSize }, (_, i) => 5 + i * 5 + Math.floor(rand() * 4)).sort((a, b) => a - b);
+        const i1 = Math.floor(rand() * Math.floor(clampedSize / 2));
+        const i2 = Math.floor(clampedSize / 2) + Math.floor(rand() * Math.ceil(clampedSize / 2));
+        const target = arr[i1] + arr[Math.min(clampedSize - 1, i2)];
         return { input: { array: arr, target }, display: `${arr.join(', ')} | ${target}` };
       }
-      const arr = generateArrayPreset('random', size, seed).sort((a, b) => a - b);
+      const arr = Array.from({ length: clampedSize }, () => Math.floor(rand() * 86) + 9).sort((a, b) => a - b);
       const target = arr[Math.floor(rand() * arr.length)];
       return { input: { array: arr, target }, display: `${arr.join(', ')} | ${target}` };
     }
