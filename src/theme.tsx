@@ -12,21 +12,21 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'light',
-  isDark: false,
+  theme: 'dark',
+  isDark: true,
   setTheme: () => {},
   toggleTheme: () => {},
 });
 
 function readInitialTheme(): ThemeMode {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === 'undefined') return 'dark';
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved === 'dark' || saved === 'light') return saved;
   } catch {
     // ignore storage errors
   }
-  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  return 'dark';
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
