@@ -266,21 +266,23 @@ export function StageViewport({
             canvasRef={canvas3DRef}
           />
         ) : (
-          <div
-            className="w-full h-full flex items-center justify-center transition-transform duration-150 ease-out"
-            style={{
-              transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-            }}
-          >
-            <svg
-              ref={svgRef}
-              viewBox={`0 0 860 ${viewHeight}`}
-              className="w-full h-full max-h-full"
-              role="img"
-              aria-label={`Algorithm visualization stage: ${step.what}`}
+          <div className={`w-full h-full min-h-0 flex items-center justify-center ${compact ? '' : 'pb-10'}`}>
+            <div
+              className="w-full h-full min-h-0 flex items-center justify-center transition-transform duration-150 ease-out"
+              style={{
+                transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+              }}
             >
-              {renderVisual()}
-            </svg>
+              <svg
+                ref={svgRef}
+                viewBox={`0 0 860 ${viewHeight}`}
+                className="w-full h-full max-h-full"
+                role="img"
+                aria-label={`Algorithm visualization stage: ${step.what}`}
+              >
+                {renderVisual()}
+              </svg>
+            </div>
           </div>
         )}
 

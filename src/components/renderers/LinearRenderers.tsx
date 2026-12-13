@@ -255,32 +255,32 @@ export function StackQueueRenderer({ state, motion }: { state: StackQueueVisualS
   if (mode === 'stack') {
     const stackX = 330;
     const stackW = 200;
-    const baseY = 268;
-    const itemH = Math.max(20, Math.min(38, Math.floor(216 / Math.max(items.length, 1)) - 4));
+    const baseY = 232;
+    const itemH = Math.max(18, Math.min(34, Math.floor(196 / Math.max(items.length, 1)) - 4));
     const prevIds = new Set(prev ? prev.items.map((x) => x.id) : []);
 
     return (
       <g>
         {/* Stack open-top container */}
         <path
-          d={`M ${stackX - 10} 50 L ${stackX - 10} ${baseY + 8} L ${stackX + stackW + 10} ${baseY + 8} L ${stackX + stackW + 10} 50`}
+          d={`M ${stackX - 10} 26 L ${stackX - 10} ${baseY + 8} L ${stackX + stackW + 10} ${baseY + 8} L ${stackX + stackW + 10} 26`}
           fill="none"
           stroke={p.inkSecondary}
           strokeWidth={2}
         />
-        <text x={stackX + stackW / 2} y={baseY + 28} textAnchor="middle" fontSize={11} fontFamily="IBM Plex Mono, monospace" fill={p.inkMuted}>
+        <text x={stackX + stackW / 2} y={baseY + 24} textAnchor="middle" fontSize={11} fontFamily="IBM Plex Mono, monospace" fill={p.inkMuted}>
           LIFO Stack (Bottom → Top)
         </text>
 
         {incoming !== null && incoming !== undefined && (
-          <g transform={`translate(${lerp(stackX - 170, stackX - 135, spring)}, 88)`}>
+          <g transform={`translate(${lerp(stackX - 170, stackX - 135, spring)}, 66)`}>
             <text fontSize={12} fontWeight={700} fontFamily="IBM Plex Mono, monospace" fill={p.activeText}>
               + Push: {incoming} →
             </text>
           </g>
         )}
         {outgoing !== null && outgoing !== undefined && (
-          <g transform={`translate(${lerp(stackX + stackW + 12, stackX + stackW + 36, spring)}, ${lerp(110, 74, spring)})`} opacity={Math.max(0.35, 1 - t * 0.45)}>
+          <g transform={`translate(${lerp(stackX + stackW + 12, stackX + stackW + 36, spring)}, ${lerp(88, 54, spring)})`} opacity={Math.max(0.35, 1 - t * 0.45)}>
             <text fontSize={12} fontWeight={700} fontFamily="IBM Plex Mono, monospace" fill={p.swapText}>
               → Popped: {outgoing}
             </text>
@@ -290,7 +290,7 @@ export function StackQueueRenderer({ state, motion }: { state: StackQueueVisualS
         {items.map((it, idx) => {
           const targetY = baseY - (idx + 1) * (itemH + 4);
           const isNew = prev !== null && !prevIds.has(it.id);
-          const y = isNew ? lerp(24, targetY, spring) : targetY;
+          const y = isNew ? lerp(18, targetY, spring) : targetY;
           const isTop = idx === items.length - 1;
           return (
             <g key={it.id} opacity={isNew ? easeOutExpo(Math.min(1, t * 2)) : 1}>
@@ -317,7 +317,7 @@ export function StackQueueRenderer({ state, motion }: { state: StackQueueVisualS
         })}
 
         {secondaryItems && (
-          <g transform="translate(56, 324)">
+          <g transform="translate(56, 294)">
             <text x={0} y={-8} fontSize={11} fontWeight={600} fontFamily="IBM Plex Mono, monospace" fill={p.inkSecondary}>
               {secondaryItems.label}
             </text>
