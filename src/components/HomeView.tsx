@@ -551,7 +551,7 @@ export function HomeView({ onLaunchStudio, onOpenExplorer, onNavigate }: HomeVie
           <nav aria-label="Footer navigation" className="flex items-center gap-5">
             <button
               type="button"
-              onClick={() => onLaunchStudio('quick-sort')}
+              onClick={() => onNavigate('studio')}
               className="hover:text-[#14171A] dark:hover:text-[#EEF2F7] transition-colors cursor-pointer"
             >
               Studio

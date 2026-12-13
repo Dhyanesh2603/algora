@@ -54,7 +54,7 @@ export const ALL_MINI_SPECIMENS: MiniAlgoSpecimen[] = [
   },
   {
     kind: 'astar-maze',
-    algoId: 'bfs-graph',
+    algoId: 'rat-maze',
     title: 'A* Pathfinding',
     domain: 'graphs',
     domainLabel: 'Graphs',
@@ -162,7 +162,7 @@ export const ALL_MINI_SPECIMENS: MiniAlgoSpecimen[] = [
   },
   {
     kind: 'bfs-grid',
-    algoId: 'bfs-graph',
+    algoId: 'graph-bfs',
     title: 'BFS Wavefront',
     domain: 'graphs',
     domainLabel: 'Graphs',
@@ -171,7 +171,7 @@ export const ALL_MINI_SPECIMENS: MiniAlgoSpecimen[] = [
   },
   {
     kind: 'hash-probe',
-    algoId: 'hash-linear',
+    algoId: 'hash-linear-probing',
     title: 'Hash Probing',
     domain: 'structures',
     domainLabel: 'Hashing',
@@ -189,7 +189,7 @@ export const ALL_MINI_SPECIMENS: MiniAlgoSpecimen[] = [
   },
   {
     kind: 'bit-xor',
-    algoId: 'bit-xor',
+    algoId: 'bit-xor-single',
     title: 'Bitwise XOR',
     domain: 'dp-math',
     domainLabel: 'Bits',
@@ -198,7 +198,7 @@ export const ALL_MINI_SPECIMENS: MiniAlgoSpecimen[] = [
   },
   {
     kind: 'fib-tree',
-    algoId: 'fib-recursion',
+    algoId: 'recursion-fib',
     title: 'Recursion Tree',
     domain: 'structures',
     domainLabel: 'Recursion',
