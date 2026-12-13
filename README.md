@@ -242,6 +242,18 @@ npm run build
 npm run preview
 ```
 
+### Deploy to Vercel
+
+The repository includes `vercel.json` and `.vercelignore` preconfigured for Vite static hosting (`dist/`):
+
+1. Open [vercel.com/new](https://vercel.com/new) and import **`Dhyanesh2603/algora`**.
+2. Keep the detected **Vite** preset (`npm run build` → `dist`) — no environment variables are required.
+3. Click **Deploy**, or deploy from your terminal with:
+
+```bash
+npx vercel --prod
+```
+
 ---
 
 ## 9. Verification & Testing
