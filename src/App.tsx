@@ -295,7 +295,11 @@ export default function App() {
                   setStepIndex(0);
                   setSeed(nextSeed);
                   setCustomInput(null);
-                  const gen = generateRandomInputForAlgorithm(algorithm, arraySize, nextSeed);
+                  const clampedSize = Math.min(
+                    algorithm.inputConfig.maxLen ?? 32,
+                    Math.max(algorithm.inputConfig.minLen ?? 4, arraySize)
+                  );
+                  const gen = generateRandomInputForAlgorithm(algorithm, clampedSize, nextSeed);
                   setRandomizedInput(gen);
                   setInputMode('randomized');
                 }}

@@ -287,6 +287,29 @@ test('input presets and strict custom input validation behave reliably', () => {
 
   const badTarget = parseCustomInput('1, 2, 3', { type: 'arrayWithTarget', defaultDisplay: '' });
   assert.equal(badTarget.valid, false);
+
+  // Verify rangeQuery respects config.minLen / config.maxLen bounds
+  const segCfg = getAlgorithmById('segment-tree').inputConfig;
+  const segTooShort = parseCustomInput('4, 7 | 0..1', segCfg);
+  assert.equal(segTooShort.valid, false);
+  const segTooLong = parseCustomInput('1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 | 0..5', segCfg);
+  assert.equal(segTooLong.valid, false);
+});
+
+test('generated random inputs for all 57 algorithms pass custom validation across all size presets', () => {
+  for (const algo of ALL_ALGORITHMS) {
+    for (const sz of [4, 8, 12, 14, 18, 24, 32]) {
+      const gen = generateRandomInputForAlgorithm(algo, sz, 42);
+      const parsed = parseCustomInput(gen.display, algo.inputConfig);
+      assert.equal(
+        parsed.valid,
+        true,
+        `${algo.id} generated invalid display at size=${sz} ("${gen.display}"): ${parsed.error}`
+      );
+      const steps = algo.run(gen.input);
+      assert.equal(steps[steps.length - 1].event, 'complete', `${algo.id} failed to complete at size=${sz}`);
+    }
+  }
 });
 
 test('challenge generator and compare pairs reference valid algorithms and produce valid options', () => {
