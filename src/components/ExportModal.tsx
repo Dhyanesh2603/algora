@@ -11,6 +11,7 @@ interface ExportModalProps {
   svgRef: React.RefObject<SVGSVGElement | null>;
   canvas3DRef?: React.RefObject<HTMLCanvasElement | null>;
   onJumpStep: (idx: number) => void;
+  onCapturingChange?: (capturing: boolean) => void;
   onClose: () => void;
 }
 
@@ -42,6 +43,7 @@ export function ExportModal({
   svgRef,
   canvas3DRef,
   onJumpStep,
+  onCapturingChange,
   onClose,
 }: ExportModalProps) {
   const [busy, setBusy] = useState<string | null>(null);
@@ -50,6 +52,7 @@ export function ExportModal({
   useEffect(() => {
     if (!open) {
       setStatus(null);
+      onCapturingChange?.(false);
       return;
     }
     const onKey = (e: KeyboardEvent) => {
@@ -57,12 +60,25 @@ export function ExportModal({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, busy, onClose]);
+  }, [open, busy, onClose, onCapturingChange]);
 
   if (!open) return null;
 
   const safeIdx = Math.max(0, Math.min(currentStepIndex, steps.length - 1));
-  const waitFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60)));
+  const waitFrame = () =>
+    new Promise<void>((resolve) => {
+      const start = performance.now();
+      const check = () => {
+        const stage = document.querySelector('[data-testid="stage-viewport"]');
+        const settled = stage?.getAttribute('data-motion-progress') === '1.00';
+        if (settled || performance.now() - start >= 480) {
+          requestAnimationFrame(() => resolve());
+          return;
+        }
+        requestAnimationFrame(check);
+      };
+      requestAnimationFrame(() => requestAnimationFrame(check));
+    });
 
   const captureCurrentStage = async (width: number, height: number, caption: string): Promise<HTMLCanvasElement | null> => {
     if (svgRef.current) {
@@ -83,17 +99,20 @@ export function ExportModal({
     }
     setBusy('png');
     setStatus(null);
-    const step = steps[safeIdx];
-    const caption = `${algorithm.name} · Step ${safeIdx + 1}/${steps.length} · ${step.what}`;
-    if (svgRef.current) {
-      await exportPngSnapshot(svgRef.current, `${algorithm.id}-step-${safeIdx + 1}.png`, caption);
-    } else if (canvas3DRef?.current) {
-      const c = captureWebGLCanvas(canvas3DRef.current, 1200, 680, caption);
-      const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
-      if (blob) triggerDownload(blob, `${algorithm.id}-3d-step-${safeIdx + 1}.png`);
+    try {
+      const step = steps[safeIdx];
+      const caption = `${algorithm.name} · Step ${safeIdx + 1}/${steps.length} · ${step.what}`;
+      if (svgRef.current) {
+        await exportPngSnapshot(svgRef.current, `${algorithm.id}-step-${safeIdx + 1}.png`, caption);
+      } else if (canvas3DRef?.current) {
+        const c = captureWebGLCanvas(canvas3DRef.current, 1200, 680, caption);
+        const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
+        if (blob) triggerDownload(blob, `${algorithm.id}-3d-step-${safeIdx + 1}.png`);
+      }
+      setStatus(`Downloaded PNG frame for Step ${safeIdx + 1}.`);
+    } finally {
+      setBusy(null);
     }
-    setBusy(null);
-    setStatus(`Downloaded PNG frame for Step ${safeIdx + 1}.`);
   };
 
   const handlePngSequence = async () => {
@@ -102,22 +121,27 @@ export function ExportModal({
       return;
     }
     setBusy('seq');
+    onCapturingChange?.(true);
     setStatus('Sampling key frames...');
     const sampleCount = Math.min(5, steps.length);
     const orig = safeIdx;
-    for (let k = 0; k < sampleCount; k++) {
-      const idx = Math.floor((k * (steps.length - 1)) / Math.max(1, sampleCount - 1));
-      onJumpStep(idx);
-      await waitFrame();
-      const c = await captureCurrentStage(1200, 680, `${algorithm.name} · Step ${idx + 1}/${steps.length}`);
-      if (c) {
-        const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
-        if (blob) triggerDownload(blob, `${algorithm.id}-frame-${k + 1}.png`);
+    try {
+      for (let k = 0; k < sampleCount; k++) {
+        const idx = Math.floor((k * (steps.length - 1)) / Math.max(1, sampleCount - 1));
+        onJumpStep(idx);
+        await waitFrame();
+        const c = await captureCurrentStage(1200, 680, `${algorithm.name} · Step ${idx + 1}/${steps.length}`);
+        if (c) {
+          const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
+          if (blob) triggerDownload(blob, `${algorithm.id}-frame-${k + 1}.png`);
+        }
       }
+      setStatus(`Exported ${sampleCount} PNG sequence frames.`);
+    } finally {
+      onJumpStep(orig);
+      onCapturingChange?.(false);
+      setBusy(null);
     }
-    onJumpStep(orig);
-    setBusy(null);
-    setStatus(`Exported ${sampleCount} PNG sequence frames.`);
   };
 
   const handleAnimatedGif = async () => {
@@ -126,6 +150,7 @@ export function ExportModal({
       return;
     }
     setBusy('gif');
+    onCapturingChange?.(true);
     setStatus('Encoding animated GIF frames...');
     const frameCount = Math.min(12, steps.length);
     const width = 640;
@@ -133,24 +158,28 @@ export function ExportModal({
     const frames: ImageData[] = [];
     const orig = safeIdx;
 
-    for (let k = 0; k < frameCount; k++) {
-      const idx = Math.floor((k * (steps.length - 1)) / Math.max(1, frameCount - 1));
-      onJumpStep(idx);
-      await waitFrame();
-      const canvas = await captureCurrentStage(width, height, `${algorithm.name} · Step ${idx + 1}/${steps.length}`);
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        if (ctx) frames.push(ctx.getImageData(0, 0, width, height));
+    try {
+      for (let k = 0; k < frameCount; k++) {
+        const idx = Math.floor((k * (steps.length - 1)) / Math.max(1, frameCount - 1));
+        onJumpStep(idx);
+        await waitFrame();
+        const canvas = await captureCurrentStage(width, height, `${algorithm.name} · Step ${idx + 1}/${steps.length}`);
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          if (ctx) frames.push(ctx.getImageData(0, 0, width, height));
+        }
       }
-    }
 
-    onJumpStep(orig);
-    if (frames.length > 0) {
-      const gifBlob = encodeAnimatedGif(frames, width, height, 50);
-      triggerDownload(gifBlob, `${algorithm.id}-animation.gif`);
-      setStatus(`Downloaded animated GIF (${frames.length} frames).`);
+      if (frames.length > 0) {
+        const gifBlob = encodeAnimatedGif(frames, width, height, 50);
+        triggerDownload(gifBlob, `${algorithm.id}-animation.gif`);
+        setStatus(`Downloaded animated GIF (${frames.length} frames).`);
+      }
+    } finally {
+      onJumpStep(orig);
+      onCapturingChange?.(false);
+      setBusy(null);
     }
-    setBusy(null);
   };
 
   const handleVideo = async () => {
@@ -159,6 +188,7 @@ export function ExportModal({
       return;
     }
     setBusy('video');
+    onCapturingChange?.(true);
     setStatus('Recording WebM animation...');
     const width = 800;
     const height = 450;
@@ -184,28 +214,32 @@ export function ExportModal({
       };
     });
 
-    recorder.start();
     const frameCount = Math.min(16, steps.length);
     const orig = safeIdx;
-    for (let k = 0; k < frameCount; k++) {
-      const idx = Math.floor((k * (steps.length - 1)) / Math.max(1, frameCount - 1));
-      onJumpStep(idx);
-      await waitFrame();
-      const frameCanvas = await captureCurrentStage(
-        width,
-        height,
-        `${algorithm.name} · Step ${idx + 1}/${steps.length} · ${steps[idx].what}`
-      );
-      if (frameCanvas && ctx) {
-        ctx.drawImage(frameCanvas, 0, 0);
+    try {
+      recorder.start();
+      for (let k = 0; k < frameCount; k++) {
+        const idx = Math.floor((k * (steps.length - 1)) / Math.max(1, frameCount - 1));
+        onJumpStep(idx);
+        await waitFrame();
+        const frameCanvas = await captureCurrentStage(
+          width,
+          height,
+          `${algorithm.name} · Step ${idx + 1}/${steps.length} · ${steps[idx].what}`
+        );
+        if (frameCanvas && ctx) {
+          ctx.drawImage(frameCanvas, 0, 0);
+        }
+        await new Promise((r) => setTimeout(r, 140));
       }
-      await new Promise((r) => setTimeout(r, 140));
+      recorder.stop();
+      await done;
+      setStatus(`Downloaded video recording (${frameCount} steps).`);
+    } finally {
+      onJumpStep(orig);
+      onCapturingChange?.(false);
+      setBusy(null);
     }
-    recorder.stop();
-    await done;
-    onJumpStep(orig);
-    setBusy(null);
-    setStatus(`Downloaded video recording (${frameCount} steps).`);
   };
 
   return (

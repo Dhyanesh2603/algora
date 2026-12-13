@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box, Maximize2, Move, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { TraceStep } from '../engine/types';
 import { ArrayRenderer, IntervalsRenderer } from './renderers/ArrayAndIntervalsRenderer';
@@ -21,6 +21,8 @@ interface StageViewportProps {
   canvas3DRef?: React.MutableRefObject<HTMLCanvasElement | null>;
   compact?: boolean;
   speed?: number;
+  resetKey?: string;
+  instantMotion?: boolean;
 }
 
 const EVENT_LABELS: Record<string, { label: string; color: string; symbol: string }> = {
@@ -57,6 +59,8 @@ export function StageViewport({
   canvas3DRef,
   compact = false,
   speed = 1,
+  resetKey,
+  instantMotion = false,
 }: StageViewportProps) {
   const { isDark } = useTheme();
   const [zoom, setZoom] = useState(1);
@@ -66,7 +70,14 @@ export function StageViewport({
   const [cameraResetNonce, setCameraResetNonce] = useState(0);
   const [zoomNonce, setZoomNonce] = useState<{ dir: -1 | 1; seq: number }>({ dir: 1, seq: 0 });
   const dragging = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
-  const motion = useMotionFrame(step, speed, is3D);
+  const motion = useMotionFrame(step, speed, is3D || instantMotion);
+
+  useEffect(() => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+    setCameraPreset('iso');
+    setCameraResetNonce((n) => n + 1);
+  }, [resetKey]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (is3D) return;

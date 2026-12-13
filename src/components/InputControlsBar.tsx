@@ -84,7 +84,7 @@ export function InputControlsBar({
               aria-label="Input presets"
             >
               {PRESETS.map((p) => {
-                const active = activeMode === p.id || (activeMode === 'default' && p.id === 'random');
+                const active = activeMode === p.id;
                 return (
                   <button
                     key={p.id}
@@ -113,7 +113,7 @@ export function InputControlsBar({
               >
                 <span className="px-1.5 text-[11px] font-mono text-[#555C63] dark:text-[#9CA4B2]">N:</span>
                 {SIZE_OPTIONS.filter((sz) => sz <= maxLen).map((sz) => {
-                  const active = arraySize === sz && activeMode !== 'custom';
+                  const active = arraySize === sz && activeMode !== 'default' && activeMode !== 'custom';
                   return (
                     <button
                       key={sz}
