@@ -1,5 +1,6 @@
 # Algora — Interactive Algorithm Visualization Engine
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-algora--engine.vercel.app-1D4ED8?style=flat-square&logo=vercel&logoColor=white)](https://algora-engine.vercel.app)
 [![React](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Three.js](https://img.shields.io/badge/Three.js-WebGL_3D-000000?style=flat-square&logo=threedotjs&logoColor=white)](https://threejs.org/)
@@ -7,6 +8,8 @@
 [![Algorithms](https://img.shields.io/badge/Visualizers-57_Algorithms_%C2%B7_19_Domains-0D7A68?style=flat-square)](#4-complete-algorithm--domain-catalog)
 
 An interactive, deterministic algorithm visualization engine spanning **57 algorithms across 19 computer science domains** — engineered with 60fps spring-physics 2D SVG renderers, a dual-mode **Three.js WebGL 3D Stage**, synchronized 5-language code execution highlighting, side-by-side algorithmic benchmarking, trace-derived prediction challenges, and client-side PNG, GIF89a, and WebM export.
+
+**Live Deployment:** [https://algora-engine.vercel.app](https://algora-engine.vercel.app)
 
 ---
 
